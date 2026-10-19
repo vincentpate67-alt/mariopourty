@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="commun/normal-player-limit.js?v=1"></script>
+<head><script src="commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 
   <meta charset="utf-8" />
-  <script src="../party-payout.js"></script>
-<script src="../board/board-minigame-bridge.js"></script>
+  <script src="../party-payout.js?v=imp-1"></script>
+<script src="../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Aboujackpot</title>
   <link rel="stylesheet" href="../style.css" />
@@ -79,7 +79,7 @@
     input[type=range].prayer-range{width:220px}
     #chancePopup{position:fixed;top:12px;right:12px;padding:8px 12px;background:linear-gradient(90deg,#ffd54d,#ffb74d);color:#071224;font-weight:900;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.35);z-index:100020}
   </style>
-<script src="commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="commun/game-phone.js?v=imp-5"></script></head>
 <body>
   <main>
     <h1>Aboujackpot</h1>
@@ -136,7 +136,7 @@
       <div id="message"></div>
 
       <div style="width:100%;max-width:920px;margin-top:8px">
-        <script src="commun/game-players.js"></script>
+        <script src="commun/game-players.js?v=imp-1"></script>
       </div>
       
       
@@ -284,26 +284,7 @@
       return `${a}, ${b}, ${c}. Pas de gain = -mise`;
     }
 
-    async function startSpin(){
-      const p = order[currentIdx];
-      if (spinning) return;
-      if (p.spins <= 0){ messageEl.textContent = 'Plus de spins pour ce joueur.'; return; }
-      const choice = BET_OPTIONS[betIndex];
-      const betValue = choice === 'ALL' ? p.money : Number(choice);
-      if (!betValue || betValue <= 0){ messageEl.textContent = 'Mise invalide.'; return; }
-      if (betValue > p.money){ messageEl.textContent = 'Mise trop élevée.'; return; }
-      // consume spin
-      p.spins -= 1;
-      // deduct bet instantly when spinning
-      p.money -= betValue;
-      updateHud(p);
-      // update pill immediately so player sees the deduction
-      try{ updatePlayerMoneyInPill(p); } catch(e){}
-      spinning = true; lever.classList.add('spin-anim');
-
-      // build strips and animate
-      const force = !!__forceNextJackpot; if (force) __forceNextJackpot = false;
-      // decide final symbols with potential bias if player has Chance x2
+    function computeSymbols(p,force){
       let finalSymbols = [];
       if (force) {
         finalSymbols = ['🐵','🐵','🐵'];
@@ -326,6 +307,30 @@
       } else {
         finalSymbols = [randFromPool(), randFromPool(), randFromPool()];
       }
+
+return finalSymbols;}
+    function impForecast(p){const I=window.ImpostorGame;let f=I.value('jackpot',null);if(!f||f.player!==p||f.chance!==!!p.chanceDouble||f.force!==!!__forceNextJackpot){f={player:p,chance:!!p.chanceDouble,force:!!__forceNextJackpot,symbols:computeSymbols(p,!!__forceNextJackpot)};I.set('jackpot',f);}return f;}
+    async function startSpin(){
+      const p = order[currentIdx];
+      if (spinning) return;
+      if (p.spins <= 0){ messageEl.textContent = 'Plus de spins pour ce joueur.'; return; }
+      const choice = BET_OPTIONS[betIndex];
+      const betValue = choice === 'ALL' ? p.money : Number(choice);
+      if (!betValue || betValue <= 0){ messageEl.textContent = 'Mise invalide.'; return; }
+      if (betValue > p.money){ messageEl.textContent = 'Mise trop élevée.'; return; }
+      // consume spin
+      p.spins -= 1;
+      // deduct bet instantly when spinning
+      p.money -= betValue;
+      updateHud(p);
+      // update pill immediately so player sees the deduction
+      try{ updatePlayerMoneyInPill(p); } catch(e){}
+      spinning = true; lever.classList.add('spin-anim');
+
+      // build strips and animate
+      const force = !!__forceNextJackpot; if (force) __forceNextJackpot = false;
+      // decide final symbols with potential bias if player has Chance x2
+      let finalSymbols;const I=window.ImpostorGame;if(I?.is(stored.findIndex(s=>s.name===p.name&&s.color===p.color))){const f=I.value('jackpot',null);finalSymbols=f&&f.player===p&&f.chance===!!p.chanceDouble&&f.force===force?f.symbols:computeSymbols(p,force);I.set('jackpot',null);}else finalSymbols=computeSymbols(p,force);
 
       const promises = reelEls.map((reel, i) => new Promise((resolve)=>{
         reel.innerHTML = '';
@@ -481,7 +486,7 @@
     async function runPrayerAnimation(amount){
       return new Promise((resolve)=>{
         const fullSpins = 6 + Math.floor(Math.random()*4);
-        const finalAngle = Math.random()*360; // degrees
+        const I=window.ImpostorGame,owner=order[currentIdx],mine=I?.is(stored.findIndex(p=>p.name===owner.name&&p.color===owner.color));const finalAngle=mine?I.value('prayerAngle',Math.random()*360):Math.random()*360;if(mine)I.set('prayerAngle',null); // degrees
         const duration = 2000 + Math.floor(Math.random()*900);
         const start = performance.now();
         function easeOut(t){ return 1 - Math.pow(1 - t, 3); }
@@ -690,7 +695,7 @@
     // player-pill money will be updated when players play; ensure bar exists via game-players.js
 
   
-  window.PourtyGamePhones?.register({id:'game-9',roster:()=>stored,view:(i,h)=>{return {owner:order[currentIdx]||-1,key:currentIdx+':'+spinning,note:h.text('#money')+' · Mise '+h.text('#bet'),actions:spinning?[]:[...h.buttons('#betMinus,#betPlus,#stopBtn,#prayerToggle'),...(h.visible(lever)?[h.action('lever','Lancer',()=>lever.click())]:[]),...h.field('#prayerAmount','#prayBtn',{label:'Prier',title:'Montant de la prière'})]};}});
+  window.PourtyGamePhones?.register({id:'game-9',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||spinning||!v.actions?.length)return null;const p=order[currentIdx],f=impForecast(p);let angle=I.value('prayerAngle',null);if(angle===null){angle=Math.random()*360;I.set('prayerAngle',angle);}const amount=Number(prayerAmount.value||1);const lever=v.actions.find(a=>a.id==='lever');if(lever)lever.slotPreview=f.symbols;for(const a of v.actions)if(a.label?.toLowerCase().includes('prier'))a.prayerHint='Réussite dès '+Math.max(1,Math.ceil(angle/3.6))+' $';return null;},roster:()=>stored,view:(i,h)=>{const praying=!prayerPanel.classList.contains('hidden'),actions=[];if(!spinning){if(praying){actions.push(...h.field('#prayerAmount','#prayBtn',{kind:'jackpot-prayer',label:'Prier',title:'Montant de la prière'}),...h.buttons('#prayerToggle',{labels:['Retour']}));}else{actions.push(...h.buttons('#betMinus,#betPlus').map((a,n)=>({...a,kind:'jackpot-bet',side:n===0?'minus':'plus',bet:h.text('#bet')})),h.action('lever','🎰 Lancer',()=>lever.click(),{kind:'jackpot-launch'}),...h.styled('#stopBtn,#prayerToggle'));}}return {owner:order[currentIdx]||-1,key:currentIdx+':'+spinning+':'+praying,title:h.text('#money'),layout:'jackpot',actions};}});
 })();
   </script>
 </body>

@@ -39,7 +39,7 @@
   function drop(state){
     if(state.picks.size!==state.order.length)return false;
     for(const owner of state.order){const o=state.choices[state.picks.get(owner)],top=Math.min(0,...state.bodies.filter(b=>b.owner===owner&&!b.lost).map(b=>b.bounds.min.y));
-      const properties={friction:.7,frictionStatic:1,frictionAir:.006,restitution:.035,sleepThreshold:70};
+      const boost=state.frictionBoost?.[owner]||1;const properties={friction:Math.min(1,.7+.075*(boost-1)),frictionStatic:Math.min(2,1+.25*(boost-1)),frictionAir:.006,restitution:.035,sleepThreshold:70};
       const vertices=o.points.map(([x,y])=>({x,y}));let center=M.Vertices.centre(vertices),b;
       if(o.parts){const parts=o.parts.map(points=>{const vs=points.map(([x,y])=>({x,y})),c=M.Vertices.centre(vs);return M.Bodies.fromVertices(c.x,c.y,[vs],properties);});b=M.Body.create({...properties,parts});center={...b.position};M.Body.setPosition(b,{x:x(owner),y:top-125});}
       else b=M.Bodies.fromVertices(x(owner),top-125,[vertices],properties);
@@ -51,6 +51,7 @@
   }
   function step(state){
     if(!state.settling)return;state.time+=STEP;state.elapsed+=STEP;M.Engine.update(state.engine,STEP);
+    for(const pair of state.engine.pairs.list){if(!pair.isActive)continue;const a=pair.bodyA.parent||pair.bodyA,b=pair.bodyB.parent||pair.bodyB;for(const body of [a,b]){const other=body===a?b:a,n=state.frictionBoost?.[body.owner]||1;if(n<=1||body.isStatic||body.lost||!(other.isStatic||other.owner===body.owner))continue;const tx=-pair.collision.normal.y,ty=pair.collision.normal.x,relative=(body.velocity.x-other.velocity.x)*tx+(body.velocity.y-other.velocity.y)*ty,factor=1-Math.exp(-.14*(n-1));M.Body.setVelocity(body,{x:body.velocity.x-relative*tx*factor,y:body.velocity.y-relative*ty*factor});M.Body.setAngularVelocity(body,body.angularVelocity*(1-factor*.5));}}
     const falling=state.bodies.filter(b=>!b.lost&&state.alive[b.owner]&&b.bounds.min.y>42).sort((a,b)=>b.bounds.min.y-a.bounds.min.y);
     for(const b of falling){if(!state.alive[b.owner])continue;state.alive[b.owner]=false;state.out.push(b.owner);state.events.push({kind:'out',owner:b.owner});}
     // Eliminated towers remain visible while tumbling, but cannot strike another tower.

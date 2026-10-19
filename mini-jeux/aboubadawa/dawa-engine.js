@@ -63,7 +63,7 @@
     if(!s.started||s.over)return;s.time+=dt;
     const survivors=()=>s.bodies.filter(b=>b.kind==='player'&&!b.dead);
     if(s.time>=s.nextSupply){for(let i=0;i<4;i++)drop(s,i%2?'bomb':'dynamite',null,i*.3);s.nextSupply=s.time+8;s.events.push({kind:'supply'});}
-    for(const d of s.drops.filter(d=>s.time>=d.at+d.duration)){const b=spawn(s,d.kind,d,null,d.size);if(d.kind==='crate')blast(s,b.x,b.y,100+b.size*2,80+b.size*1.8,b,false,'#c7deff');else s.events.push({kind:'impact',x:b.x,y:b.y,radius:40,color:'#ffcf91'});d.done=true;}s.drops=s.drops.filter(d=>!d.done);
+    for(const d of s.drops.filter(d=>s.time>=d.at+d.duration)){const b=spawn(s,d.kind,d,null,d.size);if(d.impostor)b.fuse=s.time+.65;if(d.kind==='crate')blast(s,b.x,b.y,100+b.size*2,80+b.size*1.8,b,false,'#c7deff');else s.events.push({kind:'impact',x:b.x,y:b.y,radius:40,color:'#ffcf91'});d.done=true;}s.drops=s.drops.filter(d=>!d.done);
     if(s.time>=s.nextBlast){
       let b;for(let i=0;i<s.order.length;i++){const owner=s.order[s.cursor];s.cursor++;if(s.cursor===s.order.length){s.cursor=0;s.cycle++;}b=survivors().find(v=>v.owner===owner);if(b)break;}
       if(b){const boost=1+Math.min(2.5,s.cycle*.15);blast(s,b.x,b.y,240+Math.min(380,s.cycle*15),155*boost,b,true);s.events.push({kind:'player-blast',owner:b.owner});}
@@ -79,6 +79,7 @@
     s.bodies=s.bodies.filter(b=>!b.dead);
     if(s.order.length>1&&survivors().length<=1||s.order.length===1&&survivors().length===0){s.over=true;const alive=survivors();s.ranking=alive.map(b=>b.owner).concat([...s.out].reverse());s.events.push({kind:'finished'});}
   }
-  const api={W,H,STEP,create,choose,start,step,blast,drop,contact};
+  function targetDrop(s,owner){const b=s.bodies.find(b=>b.kind==='player'&&b.owner===owner&&!b.dead);if(!b||!s.started||s.over)return false;s.drops.push({x:clamp(b.x+45,30,W-30),y:clamp(b.y+25,30,H-30),kind:'dynamite',size:28,at:s.time,duration:.85,impostor:true});return true;}
+  const api={targetDrop,W,H,STEP,create,choose,start,step,blast,drop,contact};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.AboubadawaEngine=api;
 })();

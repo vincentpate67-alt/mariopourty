@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="../commun/normal-player-limit.js?v=1"></script>
+<head><script src="../commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 
   <meta charset="UTF-8" />
-  <script src="../../party-payout.js"></script>
-<script src="../../board/board-minigame-bridge.js"></script>
+  <script src="../../party-payout.js?v=imp-1"></script>
+<script src="../../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Papazino</title>
   <link rel="stylesheet" href="../../style.css" />
@@ -28,7 +28,7 @@
     #return-btn{margin-top:16px;padding:10px 16px;font-size:1rem;font-weight:700;border:none;border-radius:10px;background:#ff776d;color:#fff;cursor:pointer;display:none;}
     .hidden{display:none;}
   </style>
-<script src="../commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="../commun/game-phone.js?v=imp-5"></script></head>
 <body>
   <main>
     <h1>Papazino</h1>
@@ -40,7 +40,7 @@
     <div id="final-state"></div>
     <button id="return-btn">Retour au menu</button>
   </main>
-  <script src="../commun/game-players.js"></script>
+  <script src="../commun/game-players.js?v=imp-1"></script>
   <script>
 (function(){
 let phoneDeadline=0;
@@ -69,6 +69,7 @@ let phoneDeadline=0;
   }));
 
   let round = 1;
+  let choosingCards=false;
   let activePlayers = shuffle(players.filter(p => !p.eliminated));
   let deck = [];
   let currentTurnIdx = 0;
@@ -156,7 +157,7 @@ let phoneDeadline=0;
     deck.forEach((card, i) => {
       const button = document.createElement('button');
       button.className = 'card-btn' + (card.revealed ? ' revealed' : '');
-      button.disabled = card.revealed || cardSelectedInTurn || awaitingSwap;
+      button.disabled = !choosingCards || card.revealed || cardSelectedInTurn || awaitingSwap;
       if (button.disabled) button.classList.add('disabled');
       if (!card.revealed) {
         button.textContent = card.cardId;
@@ -190,7 +191,7 @@ let phoneDeadline=0;
   }
 
   function autoPick() {
-    if (cardSelectedInTurn || awaitingSwap) return;
+    if (!choosingCards || cardSelectedInTurn || awaitingSwap) return;
     const availableIndexes = deck.map((c, idx) => c.revealed ? -1 : idx).filter(i => i >= 0);
     if (!availableIndexes.length) return;
     const idx = availableIndexes[Math.floor(Math.random() * availableIndexes.length)];
@@ -198,7 +199,7 @@ let phoneDeadline=0;
   }
 
   function chooseCard(idx) {
-    if (cardSelectedInTurn || awaitingSwap) return;
+    if (!choosingCards || cardSelectedInTurn || awaitingSwap) return;
     cardSelectedInTurn = true;
     clearCountdown();
 
@@ -269,6 +270,7 @@ let phoneDeadline=0;
   }
 
   function nextPlayer() {
+    choosingCards=true;
     const current = activePlayers[currentTurnIdx];
     if (!current) return;
     setStatus(`Tour de ${current.name} (${round}/3).`, current.color);
@@ -294,6 +296,7 @@ let phoneDeadline=0;
   }
 
   function startNextRound() {
+    choosingCards=false;
     round += 1;
     if (round > 3 || activePlayers.length <= 1) {
       endGame();
@@ -345,6 +348,7 @@ let phoneDeadline=0;
   }
 
   function beginRound() {
+    choosingCards=false;
     setStatus(`Tour ${round} - cartes révélées (4s)`, '#ffd76d');
     cardGrid.innerHTML = '';
     roundInfoEl.textContent = `Tour ${round} / 3`;
@@ -365,7 +369,7 @@ let phoneDeadline=0;
     }, 4000);
   }
 
-  function endGame() {window.PourtyGamePhones?.finish();
+  function endGame() {choosingCards=false;window.PourtyGamePhones?.finish();
       window.PourtyMiniGame?.finish();
     clearCountdown();
     setTimer('');
@@ -439,7 +443,7 @@ let phoneDeadline=0;
   setStatus('Animation de sélection de l’ordre...', '#ddd');
   announceOrder(beginRound);
 
-  window.PourtyGamePhones?.register({id:'game-3',roster:()=>savedPlayers,score:i=>players[i].score+' pts',view:(i,h)=>{return {owner:awaitingSwap?swapActor:activePlayers[currentTurnIdx]||-1,layout:awaitingSwap?null:'cards',key:round+':'+currentTurnIdx+':'+awaitingSwap,deadline:countdownId?phoneDeadline:0,actions:awaitingSwap?activePlayers.filter(p=>p.id!==swapActor.id).map(p=>h.action('swap'+p.id,p.name,()=>pickSwapTarget(p),{color:p.color})):h.all('#card-grid button').flatMap((b,i)=>b.disabled||!h.visible(b)?[]:[h.action('card'+i,'Carte '+deck[i].cardId,()=>b.click(),{gridIndex:i})])};}});
+  window.PourtyGamePhones?.register({id:'game-3',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||awaitingSwap||!v.actions?.length)return null;for(const a of v.actions){const c=deck[Number(a.id.slice(4))];if(c&&(c.value<0||c.type==='elim')){a.color='#ed647d';a.card={background:'#6b263c',border:'#ed647d',color:'#fff'};}}return null;},roster:()=>savedPlayers,score:i=>players[i].score+' pts',view:(i,h)=>{return {owner:awaitingSwap?swapActor:activePlayers[currentTurnIdx]||-1,layout:awaitingSwap?null:'cards',key:round+':'+currentTurnIdx+':'+awaitingSwap,deadline:countdownId?phoneDeadline:0,actions:!choosingCards?[]:awaitingSwap?activePlayers.filter(p=>p.id!==swapActor.id).map(p=>h.action('swap'+p.id,p.name,()=>pickSwapTarget(p),{color:p.color,kind:'player',card:{background:p.color+'26',border:p.color,color:p.color}})):h.all('#card-grid button').flatMap((b,i)=>b.disabled||!h.visible(b)?[]:[h.action('card'+i,String(deck[i].cardId),()=>b.click(),{gridIndex:i})])};}});
 })();
   </script>
 </body>

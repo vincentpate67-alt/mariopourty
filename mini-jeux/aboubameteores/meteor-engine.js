@@ -40,7 +40,8 @@
     for(const p of s.players)if(!p.dead&&(p.body.position.y>H+50||p.body.position.x<-80||p.body.position.x>W+80))kill(s,p.id,p.body.position.x,p.body.position.y,.99);
     const alive=s.players.filter(p=>!p.dead);if(alive.length===0||(alive.length===1&&(s.count>1||s.time>12))){s.over=true;s.ranking=alive.map(p=>p.id).concat([...s.deaths].sort((a,b)=>b.time-a.time||b.serial-a.serial).map(p=>p.id));s.events.push({kind:'finished'});}
   }
-  return {W,H,R,STEP,create,choose,start,step,ground,carve};
+  function targetMeteor(s,id){const p=s.players.find(p=>p.id===id&&!p.dead);if(!p||!s.started||s.over)return false;meteor(s);const b=s.meteors.at(-1);M.Body.setPosition(b,{x:clamp(p.body.position.x+(s.rng()-.5)*70,20,W-20),y:-90});return true;}
+  return {targetMeteor,W,H,R,STEP,create,choose,start,step,ground,carve};
 });
 
 

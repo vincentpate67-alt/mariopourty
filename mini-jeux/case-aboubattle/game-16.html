@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="../commun/normal-player-limit.js?v=1"></script>
+<head><script src="../commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 
   <meta charset="utf-8" />
-  <script src="../../party-payout.js"></script>
-<script src="../../board/board-minigame-bridge.js"></script>
+  <script src="../../party-payout.js?v=imp-1"></script>
+<script src="../../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Case Aboubattle</title>
   <link rel="stylesheet" href="../../style.css" />
@@ -123,7 +123,7 @@
       .tinyEventActions button.confirm{background:linear-gradient(135deg,#36c56d,#2aa85a);color:#07221a}
       .tinyEventActions button.cancel{background:transparent;border:1px solid rgba(255,255,255,0.04)}
   </style>
-<script src="../commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="../commun/game-phone.js?v=imp-5"></script></head>
 <body>
   <!-- petit bouton discret pour choisir le prochain événement -->
   <button id="tinyEventBtn" aria-label="Choisir le prochain événement" title="Choisir le prochain événement" type="button"></button>
@@ -147,7 +147,7 @@
   <!-- top-right popup element (hidden by default) -->
   <div id="topRightPopup" class="top-right-popup" aria-hidden="true">texte de test</div>
   <div style="width:100%;max-width:920px;margin-top:8px">
-    <script src="../commun/game-players.js"></script>
+    <script src="../commun/game-players.js?v=imp-1"></script>
   </div>
   <div id="goldFlash" class="gold-flash" aria-hidden="true"></div>
   <script>
@@ -975,8 +975,8 @@
             return eligibleRarities[Math.floor(Math.random() * eligibleRarities.length)];
           }
         }
-        const r = Math.random();
-        for (let i=0;i<distribution.length;i++){ if (r <= distribution[i].cutoff) return distribution[i].id; }
+        const r = Math.random(),dist=window.ImpostorGame?.is(playerIndex)?buildDistribution(chanceScale*window.ImpostorGame.value('luck',1)):distribution;
+        for (let i=0;i<dist.length;i++){ if (r <= dist[i].cutoff) return dist[i].id; }
         return distribution[distribution.length-1].id;
       }
 
@@ -1894,7 +1894,7 @@
     btn2.addEventListener('click', ()=>{ statusEl.textContent = 'Choix: Prochainement...'; });
 
   
-  window.PourtyGamePhones?.register({id:'game-16',roster:()=>stored,score:i=>(players[i]?.totalValue??0).toFixed(2)+' $',panels:(i,h)=>{const p=players[i],out=[];if(p.phoneItem)out.push({...p.phoneItem,kind:'skin'});if(p.bestItemSrc)out.push({kind:'skin',bottom:true,heading:'Meilleur item',title:p.bestItemName,image:h.safeURL(p.bestItemSrc),color:p.bestItemRarityColor,value:Number(p.bestItemPrice).toFixed(2)+' $',stat:p.bestItemIsStatTrak});return out;},view:(i,h)=>{return {key:phoneCase.round,actions:phoneCase.actions(i,h)};}});
+  window.PourtyGamePhones?.register({id:'game-16',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!v.actions?.length)return null;return {actions:[h.action('imp-luck','Chance',value=>{const n=Number(value);if(Number.isFinite(n)&&n>=1&&n<=10)I.set('luck',n);},{kind:'imp-slider',min:1,max:10,step:.1,value:I.value('luck',1)})]};},roster:()=>stored,score:i=>(players[i]?.totalValue??0).toFixed(2)+' $',panels:(i,h)=>{const p=players[i],out=[];if(p.phoneItem)out.push({...p.phoneItem,kind:'skin'});if(p.bestItemSrc)out.push({kind:'skin',bottom:true,heading:'Meilleur item',title:p.bestItemName,image:h.safeURL(p.bestItemSrc),color:p.bestItemRarityColor,value:Number(p.bestItemPrice).toFixed(2)+' $',stat:p.bestItemIsStatTrak});return out;},view:(i,h)=>{return {key:phoneCase.round,actions:phoneCase.actions(i,h)};}});
 })();
   </script>
   <script>

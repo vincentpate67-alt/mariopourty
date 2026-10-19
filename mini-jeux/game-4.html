@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="commun/normal-player-limit.js?v=1"></script>
+<head><script src="commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 
   <meta charset="UTF-8" />
-  <script src="../party-payout.js"></script>
-<script src="../board/board-minigame-bridge.js"></script>
+  <script src="../party-payout.js?v=imp-1"></script>
+<script src="../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aboubateau</title>
   <link rel="stylesheet" href="../style.css" />
@@ -33,7 +33,7 @@
     #final-state{margin-top:14px;font-size:1.05rem;color:#dbe9ff;display:none;text-align:left;max-width:720px;margin-left:auto;margin-right:auto;}
     #return-btn{margin-top:16px;padding:10px 14px;font-size:1rem;font-weight:700;border:none;border-radius:10px;background:#ff776d;color:#fff;cursor:pointer;display:none;}
   </style>
-<script src="commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="commun/game-phone.js?v=imp-5"></script></head>
 <body>
   <main>
     <h1>Aboubateau</h1>
@@ -45,7 +45,7 @@
     <div id="final-state"></div>
     <button id="return-btn">Retour au menu</button>
   </main>
-  <script src="commun/game-players.js"></script>
+  <script src="commun/game-players.js?v=imp-1"></script>
   <script>
 (function(){
 let phoneDeadline=0;
@@ -450,7 +450,7 @@ let phoneDeadline=0;
   setStatus('Animation de sélection de l’ordre...');
   announceOrder(initGame);
 
-  window.PourtyGamePhones?.register({id:'game-4',roster:()=>savedPlayers,view:(i,h)=>{return {owner:currentPlayer()||-1,key:currentIdx+':'+boatWins.length,deadline:timerId?phoneDeadline:0,scene:selecting?{aspect:1,grid:10,shapes:board.flatMap((row,r)=>row.flatMap((c,x)=>c.hit||c.miss?[{x:x*10+5,y:r*10+5,w:9,h:9,color:c.hit?(players.find(p=>p.id===c.hitBy)?.color||'#ed566d'):'#42516a'}]:[]))}:null,actions:selecting?board.flatMap((row,r)=>row.flatMap((cell,c)=>cell.hit||cell.miss?[]:[h.action('shot'+r+'-'+c,String.fromCharCode(65+c)+(r+1),()=>handleCellClick(r,c),{kind:'point',x:(c+.5)*10,y:(r+.5)*10})])):[]};}});
+  window.PourtyGamePhones?.register({id:'game-4',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||!selecting)return null;let scan=I.value('scan',null);if(!scan||scan.key!==phoneDeadline){scan={key:phoneDeadline,cells:[],used:false,armed:false};I.set('scan',scan);}if(v.scene){v.scene.scanArmed=scan.armed;for(const c of scan.cells){const r=Math.floor(c.n/10),col=c.n%10;if(!board[r][col].hit&&!board[r][col].miss)v.scene.shapes.push({x:col*10+5,y:r*10+5,w:9,h:9,color:c.boat?'#772338':'#59616b',mark:c.boat?'✕':'',scanBoat:c.boat,scanned:true});}}if(scan.armed){v.actions=v.actions.map(a=>{const [,r,c]=a.id.match(/^shot(\d+)-(\d+)$/)||[];if(r===undefined)return a;return {...a,run:()=>{if(scan.used||!scan.armed)return;scan.used=true;scan.armed=false;for(let y=Math.max(0,Number(r)-1);y<=Math.min(9,Number(r)+1);y++)for(let x=Math.max(0,Number(c)-1);x<=Math.min(9,Number(c)+1);x++)scan.cells.push({n:y*10+x,boat:board[y][x].boatId!==null});}};});}if(!scan.used)v.actions.push(h.action('scan-toggle',scan.armed?'Annuler le scan':'SCAN',()=>{scan.armed=!scan.armed;},{kind:'button',selected:scan.armed}));return null;},roster:()=>savedPlayers,view:(i,h)=>{return {owner:currentPlayer()||-1,key:currentIdx+':'+boatWins.length,deadline:timerId?phoneDeadline:0,scene:selecting?{aspect:1,grid:10,shapes:board.flatMap((row,r)=>row.flatMap((c,x)=>c.hit||c.miss?[{x:x*10+5,y:r*10+5,w:9,h:9,color:c.hit?(players.find(p=>p.id===c.hitBy)?.color||'#ed566d'):'#42516a'}]:[]))}:null,actions:selecting?board.flatMap((row,r)=>row.flatMap((cell,c)=>cell.hit||cell.miss?[]:[h.action('shot'+r+'-'+c,String.fromCharCode(65+c)+(r+1),()=>handleCellClick(r,c),{kind:'point',x:(c+.5)*10,y:(r+.5)*10})])):[]};}});
 })();
   </script>
 </body>

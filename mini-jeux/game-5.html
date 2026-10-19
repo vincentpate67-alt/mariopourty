@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="commun/normal-player-limit.js?v=1"></script>
+<head><script src="commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 
   <meta charset="UTF-8" />
-  <script src="../party-payout.js"></script>
-<script src="../board/board-minigame-bridge.js"></script>
+  <script src="../party-payout.js?v=imp-1"></script>
+<script src="../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calcul FF mental</title>
   <link rel="stylesheet" href="../style.css" />
@@ -31,7 +31,7 @@
     #final-state{display:none;margin-top:20px;font-size:1.1rem;color:#dbe9ff;}
     #return-btn{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;font-size:1.2rem;font-weight:900;border:none;border-radius:10px;background:#ff776d;color:#fff;cursor:pointer;z-index:1000;}
   </style>
-<script src="commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="commun/game-phone.js?v=imp-2"></script></head>
 <body>
   <main>
     <h1>Calcul FF mental</h1>
@@ -46,7 +46,7 @@
   </main>
   <div id="eliminate-overlay">ÉLIMINÉ</div>
   <button id="return-btn">Retour au menu</button>
-  <script src="commun/game-players.js"></script>
+  <script src="commun/game-players.js?v=imp-1"></script>
   <script>
 (function(){
 let phoneDeadline=0;
@@ -184,7 +184,7 @@ let phoneDeadline=0;
       const btn = document.createElement('button');
       btn.className = 'answer-btn';
       btn.textContent = `${labels[idx]} : ${val}`;
-      btn.dataset.phoneAnswer='ABCD'[idx];btn.style.background=['#c64759','#376fce','#328654','#bc982c'][idx];btn.style.color='#fff';btn.prepend(document.createTextNode('ABCD'[idx]+' · '));btn.addEventListener('click', () => chooseAnswer(val));
+      btn.dataset.phoneAnswer='ABCD'[idx];btn.style.background=['#c64759','#376fce','#328654','#bc982c'][idx];btn.style.color='#fff';btn.addEventListener('click', () => chooseAnswer(val));
       answersEl.appendChild(btn);
     });
   }
@@ -376,7 +376,7 @@ let phoneDeadline=0;
   setStatus('Animation de l’ordre des joueurs...');
   announceOrder(renderQuestionCycle);
 
-  window.PourtyGamePhones?.register({id:'game-5',roster:()=>savedPlayers,view:(i,h)=>{return {owner:currentPlayer()||-1,key:round+':'+turnoverCount+':'+questionEl.textContent,deadline:timerId?phoneDeadline:0,actions:h.buttons('#answers button',{labels:['A','B','C','D'],colors:['#df5364','#4d87ec','#4bb478','#e4bd47'],kind:'answer'})};}});
+  window.PourtyGamePhones?.register({id:'game-5',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||!v.actions?.length)return null;const good=answerOptions.indexOf(currentAnswer),wrong=answerOptions.findIndex(a=>a!==currentAnswer);v.actions=v.actions.filter((_,n)=>n===good||n===wrong);return {lines:['Deux mauvaises réponses ont été éliminées.']};},roster:()=>savedPlayers,view:(i,h)=>{return {owner:currentPlayer()||-1,key:round+':'+turnoverCount+':'+questionEl.textContent,deadline:timerId?phoneDeadline:0,actions:h.buttons('#answers button',{labels:['A','B','C','D'],colors:['#df5364','#4d87ec','#4bb478','#e4bd47'],kind:'answer'})};}});
 })();
   </script>
 </body>

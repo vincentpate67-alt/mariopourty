@@ -61,7 +61,7 @@
     .map-editor-btn:active { transform: translateY(0); }
   </style>
 <link rel="stylesheet" href="minigames-menu.css?v=3" /><link rel="stylesheet" href="special-games.css?v=1">
-<script src="mini-jeux/commun/game-phone.js?v=vote-counts-1"></script><style>.photo-qr-badge{display:inline-flex;vertical-align:middle;margin-left:8px;color:#adcae9}.photo-qr-badge svg{width:23px;height:23px}.game-card:disabled{opacity:.4;filter:grayscale(.65);cursor:not-allowed}.game-card:disabled:hover{transform:none}</style><style>.game-button:disabled{opacity:.38;filter:grayscale(.7);cursor:not-allowed}</style></head>
+<script src="mini-jeux/commun/game-phone.js?v=imp-4"></script><style>.photo-qr-badge{display:inline-flex;vertical-align:middle;margin-left:8px;color:#adcae9}.photo-qr-badge svg{width:23px;height:23px}.game-card:disabled{opacity:.4;filter:grayscale(.65);cursor:not-allowed}.game-card:disabled:hover{transform:none}</style><style>.game-button:disabled{opacity:.38;filter:grayscale(.7);cursor:not-allowed}</style><style>.selection-page #impostor-game{grid-column:1/-1;border-color:#aa7f9a66;background:linear-gradient(135deg,#38273ba6,#19253ba6)}.selection-page #impostor-game:hover{border-color:#d5a1be}.selection-page #impostor-game .game-icon{width:54px;height:54px}</style><style>.selection-page #impostor-game{min-height:76px;padding:12px 24px;gap:16px}.selection-page #impostor-game .game-icon{width:40px;height:40px}.imp-qr{width:23px;height:23px;opacity:.8}</style><style>#impostor-game[data-connection-pending="true"]{opacity:1;filter:none;cursor:wait}</style></head>
 <body class="lobby-page selection-page" data-page="minigames">
   <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
   <header class="site-header"><a class="wordmark" href="index.html"><span class="brand-mark">m<span>p</span></span> Mario Pourty</a><a class="back-link" href="index.html">← Accueil</a></header>
@@ -86,6 +86,7 @@
             <img src="assets/index/speciaux.svg" alt="" class="game-icon" />
             <span>Spéciaux</span>
           </button>
+          <button class="game-button" id="impostor-game" type="button" data-photo-only="true" data-connection-pending="true" disabled data-min-players="3" data-normal-game="true"><img src="assets/minigames/imposteur.svg" alt="" class="game-icon"><span>Imposteur</span><svg class="imp-qr" viewBox="0 0 24 24" aria-label="Téléphones requis" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2h7v7H2zM15 2h7v7h-7zM2 15h7v7H2zM15 15h3v3h-3zM21 12v4M12 2v3M12 9v4h4M12 18v4h4M19 21h3v-3"/></svg></button>
         </div>
       </div>
     </section>
@@ -140,7 +141,7 @@
 
   <script src="games.js?v=flipper-1"></script>
   <button id="reroll-btn" class="reroll-btn hidden" style="position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:99999;">J'en veux un autre</button>
-  <script src="special-games.js?v=garou-1"></script>
-  <script src="script.js?v=garou-1"></script>
-</body>
+  <script src="special-games.js?v=bac-2"></script>
+  <script src="script.js?v=imp-4"></script>
+<script>document.getElementById("impostor-game").onclick=()=>{if(window.PourtyGamePhones?.active?.allOnline())location.href="mini-jeux/imposteur/index.html";};</script></body>
 </html>

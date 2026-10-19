@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="../commun/normal-player-limit.js?v=1"></script>
+<head><script src="../commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 
   <meta charset="utf-8" />
-  <script src="../../party-payout.js"></script>
-<script src="../../board/board-minigame-bridge.js"></script>
+  <script src="../../party-payout.js?v=imp-1"></script>
+<script src="../../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Aboubagolf</title>
   <link rel="stylesheet" href="../../style.css" />
@@ -60,7 +60,7 @@
     #shoot-btn{padding:8px 12px;border-radius:8px;border:none;background:#ffb34d;color:#000;font-weight:700;cursor:pointer}
     #shoot-btn[disabled]{opacity:0.4;cursor:default}
   </style>
-<script src="../commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="../commun/game-phone.js?v=imp-2"></script></head>
 <body>
   <main>
     <h1>Aboubagolf</h1>
@@ -115,7 +115,7 @@
 
     <!-- player-bar is provided by game-players.js; static copy removed to avoid duplicates -->
 
-  <script src="maps-index.js"></script>
+  <script src="maps-index.js?v=imp-1"></script>
   <script>
     (function(){
       const stored = JSON.parse(localStorage.getItem('mini-Jeux-host-players') || '[]');
@@ -830,7 +830,7 @@
         const back = document.getElementById('back-btn'); if (back) back.addEventListener('click', ()=>{ window.location.href = '../../minigames.html'; });
       }
 
-      function setSelectedPower(level){ GAME.selectedPower = level; document.querySelectorAll('.power-level').forEach(el=>el.classList.toggle('selected', Number(el.dataset.level) === level)); updateShootEnabled(); }
+      function setSelectedPower(level){ GAME.selectedPower = level; document.querySelectorAll('.power-level').forEach(el=>el.classList.toggle('selected', Number(el.dataset.level) === Math.min(8,level))); updateShootEnabled(); }
       function setSelectedDir(vec){ GAME.selectedDir = vec; document.querySelectorAll('.dir-btn').forEach(el=>el.classList.toggle('active', Number(el.dataset.dx) === vec.x && Number(el.dataset.dy) === vec.y)); updateShootEnabled(); }
       function updateShootEnabled(){ const btn = document.getElementById('shoot-btn'); btn.disabled = !(GAME.selectedDir && GAME.selectedPower > 0); }
 
@@ -1373,11 +1373,11 @@
       });
 
     
-  window.PourtyGamePhones?.register({id:'game-13',roster:()=>stored,ranks:()=>GAME.phoneRanks,view:(i,h)=>{if(GAME.ended)return {key:'ended',actions:[]};const menu=h.q('#map-select-overlay');if(h.visible(menu)&&h.visible(h.q('#map-select-choice')))return h.vote('golf-mode:'+golfPhoneRound,i,[{id:'random',label:'Aléatoire'},{id:'list',label:'Liste'}],id=>h.q(id==='random'?'#map-random-btn':'#map-list-btn').click(),{title:'Choix de la map'});
+  window.PourtyGamePhones?.register({id:'game-13',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||GAME.inShot||!v.actions?.some(a=>a.id==='power'))return null;const power=v.actions.find(a=>a.id==='power');power.max=10;power.run=value=>{const n=Number(value);if(Number.isInteger(n)&&n>=1&&n<=10)setSelectedPower(n);};return null;},roster:()=>stored,ranks:()=>GAME.phoneRanks,view:(i,h)=>{if(GAME.ended)return {key:'ended',actions:[]};const menu=h.q('#map-select-overlay');if(h.visible(menu)&&h.visible(h.q('#map-select-choice')))return h.vote('golf-mode:'+golfPhoneRound,i,[{id:'random',label:'Aléatoire'},{id:'list',label:'Liste'}],id=>h.q(id==='random'?'#map-random-btn':'#map-list-btn').click(),{title:'Choix de la map'});
 if(h.visible(menu)&&h.visible(h.q('#map-select-list')))return h.vote('golf-list:'+golfPhoneRound,i,mapsList.map((m,n)=>({id:'map'+n,label:m.name})),id=>selectMapFromList(mapsList[Number(id.slice(3))].file),{title:'Choix de la map'});
 return {owner:GAME.players[GAME.currentIdx]||-1,key:GAME.currentIdx+':'+GAME.timerStart,layout:'golf',deadline:!GAME.inShot?h.time(GAME.timerStart+GAME.timerDuration):0,actions:GAME.inShot?[]:[...h.all('.dir-btn').filter(h.visible).map((b,n)=>h.action('dir'+n,b.textContent,()=>b.click(),{kind:'golf-direction',dx:Number(b.dataset.dx),dy:Number(b.dataset.dy),selected:b.classList.contains('active')})),h.action('power','Puissance',v=>{const n=Number(v);if(Number.isInteger(n)&&n>=1&&n<=8)setSelectedPower(n);},{kind:'power',min:1,max:8,value:GAME.selectedPower||1}),...h.buttons('#shoot-btn,#rescue-btn')]};}});
 })();
   </script>
-  <script src="../commun/game-players.js"></script>
+  <script src="../commun/game-players.js?v=imp-1"></script>
 </body>
 </html>

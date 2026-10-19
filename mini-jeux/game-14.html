@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="commun/normal-player-limit.js?v=1"></script>
+<head><script src="commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 
   <meta charset="utf-8" />
-  <script src="../party-payout.js"></script>
-<script src="../board/board-minigame-bridge.js"></script>
+  <script src="../party-payout.js?v=imp-1"></script>
+<script src="../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Aboubacapture</title>
   <link rel="stylesheet" href="../style.css" />
@@ -75,7 +75,7 @@
     .explosion-hit{animation:explosionHit .6s ease;box-shadow:0 0 18px 6px rgba(255,255,255,0.06) !important}
     @keyframes explosionHit{0%{transform:scale(1.08);filter:brightness(1.8)}100%{transform:scale(1);filter:none}}
   </style>
-<script src="commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="commun/game-phone.js?v=imp-2"></script></head>
 <body>
   <main>
     <h1>Aboubacapture</h1>
@@ -95,7 +95,7 @@
       <div id="message"></div>
 
       <div style="width:100%;max-width:920px;margin-top:8px">
-        <script src="commun/game-players.js"></script>
+        <script src="commun/game-players.js?v=imp-1"></script>
       </div>
     </div>
   </main>
@@ -417,6 +417,7 @@
 
     function movePlayerStep(pi){
       const pos = simHeads[pi]; if (pos == null || pos < 0) return;
+      const I=window.ImpostorGame;if(I?.is(stored.findIndex(p=>p.name===order[pi].name&&p.color===order[pi].color))&&I.held('capture')){const [dx,dy]=({up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]})[I.value('captureDirection','up')],p=idxToXY(pos),nx=p.x+dx,ny=p.y+dy;if(inBounds(nx,ny)){const next=xyToIdx(nx,ny);if(simOwners[next]===-1||simOwners[next]===pi){if(simOwners[next]===-1)claimCell(next,pi);moveHeadTo(pi,next);return;}}}
       const beforeReach = getReachableEmptyBool();
       const strat = (order[pi].chosenCard && order[pi].chosenCard.title) ? order[pi].chosenCard.title.toUpperCase() : 'ALEATOIRE';
       const {x,y} = idxToXY(pos);
@@ -1390,7 +1391,7 @@
       }
 
   
-  window.PourtyGamePhones?.register({id:'game-14',roster:()=>stored,view:(i,h)=>{return {owner:order[currentIdx]||-1,key:currentIdx+':'+timerStart,deadline:timerInterval?timerStart+DECISION_TIME*1000:0,duration:DECISION_TIME,actions:!timerInterval?[]:h.styled('#centerCards .card:not(.picked)',{theme:'capture'})};}});
+  window.PourtyGamePhones?.register({id:'game-14',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;const pi=order.findIndex(p=>h.index(p)===i);if(!simRunning||pi<0||simHeads[pi]<0)return null;return {actions:[['up','↑'],['left','←'],['right','→'],['down','↓']].map(([dir,label])=>h.action('imp-'+dir,label,value=>{I.hold('capture',value);I.set('captureDirection',dir);},{kind:'imp-hold'}))};},roster:()=>stored,view:(i,h)=>{return {owner:order[currentIdx]||-1,key:currentIdx+':'+timerStart,deadline:timerInterval?timerStart+DECISION_TIME*1000:0,duration:DECISION_TIME,actions:!timerInterval?[]:h.styled('#centerCards .card:not(.picked)',{theme:'capture'})};}});
 })();
   </script>
 </body>

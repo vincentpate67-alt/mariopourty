@@ -17,10 +17,12 @@
     for(let i=0;i<3;i++)pool.push({id:'pair'+i,text:'Les chiffres '+(i+1)+' et '+(i+2)+' ont une somme de '+(a[i]+a[i+1])+'.',test:c=>Number(c[i])+Number(c[i+1])===a[i]+a[i+1]});
     return pool;
   }
-  function addHint(s){const options=hintPool(s.secret).filter(h=>!s.usedHints.includes(h.id)).map(h=>({...h,remaining:s.possible.filter(h.test)})).filter(h=>h.remaining.length<s.possible.length);let choice;
+  function addHintOriginal(s){const options=hintPool(s.secret).filter(h=>!s.usedHints.includes(h.id)).map(h=>({...h,remaining:s.possible.filter(h.test)})).filter(h=>h.remaining.length<s.possible.length);let choice;
     if(options.length){const indirect=options.filter(h=>!h.direct),pool=indirect.length?indirect:options;const target=s.possible.length*(s.round===1?.35:.4);pool.sort((a,b)=>Math.abs(a.remaining.length-target)-Math.abs(b.remaining.length-target));const shortlist=pool.slice(0,Math.min(3,pool.length));choice=shortlist[Math.floor(s.rng()*shortlist.length)];s.possible=choice.remaining;s.usedHints.push(choice.id);s.hints.push({text:choice.text,round:s.round});remember(s);return s.hints.at(-1);}
     return null;
   }
+  function secretHints(s){if(!s.secretPlan){const copy=create(s.count||s.order.length,()=>.5,s.secret);copy.round=1;s.secretPlan=[];for(let n=0;n<35;n++){const before=copy.usedHints.length,hint=addHintOriginal(copy);if(!hint)break;s.secretPlan.push({id:copy.usedHints[before],text:hint.text});copy.round++;}}return s.secretPlan.map(h=>h.text);}
+  function addHint(s){if(!s.secretPlan)return addHintOriginal(s);const next=s.secretPlan.find(h=>!s.usedHints.includes(h.id));if(!next)return null;const h=hintPool(s.secret).find(h=>h.id===next.id);s.usedHints.push(h.id);s.possible=s.possible.filter(h.test);s.hints.push({text:h.text,round:s.round});remember(s);return s.hints.at(-1);}
   function round(s){if(s.phase==='finished')return null;if(s.round)s.order.push(s.order.shift());s.round++;s.turn=0;s.phase='between';return addHint(s);}
   function startTurn(s){if(s.phase==='finished')return false;s.phase='answer';s.remaining=20;return true;}
   function current(s){return s.order[s.turn];}
@@ -40,5 +42,5 @@
   function colors(s,guess){const remaining=[...s.known.present],out=Array(4).fill('');for(let i=0;i<4;i++)if(guess[i]&&s.known.fixed[i]===guess[i]){out[i]='good';remaining[Number(guess[i])]--;}
     for(let i=0;i<4;i++){const d=Number(guess[i]);if(guess[i]&&!out[i]&&remaining[d]>0&&s.possible.every(c=>c[i]!==guess[i])){out[i]='near';remaining[d]--;}}return out;
   }
-  return{create,feedback,knowledge,round,startTurn,current,submit,timeout,advance,tick,colors};
+  return{secretHints,create,feedback,knowledge,round,startTurn,current,submit,timeout,advance,tick,colors};
 });

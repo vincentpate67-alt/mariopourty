@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="../commun/normal-player-limit.js?v=1"></script>
+<head><script src="../commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 
   <meta charset="utf-8" />
-  <script src="../../party-payout.js"></script>
-<script src="../../board/board-minigame-bridge.js"></script>
+  <script src="../../party-payout.js?v=imp-1"></script>
+<script src="../../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Aboublack-jack</title>
   <link rel="stylesheet" href="../../style.css" />
@@ -69,7 +69,7 @@
     .player-card.burst-red{box-shadow:0 0 60px rgba(255,30,30,0.45);transform:scale(1.02);transition:box-shadow .28s,transform .18s}
     .player-card.burst-green{box-shadow:0 0 60px rgba(80,255,130,0.45);transform:scale(1.02);transition:box-shadow .28s,transform .18s}
   </style>
-<script src="../commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="../commun/game-phone.js?v=imp-4"></script></head>
 <body>
   <main>
     <h1>Aboublack-jack</h1>
@@ -115,7 +115,7 @@
   </div>
   <div id="finalRanking" class="hidden"></div>
 
-  <script src="../commun/game-players.js"></script>
+  <script src="../commun/game-players.js?v=imp-1"></script>
   <script>
   (function(){
     const playerList = JSON.parse(localStorage.getItem('mini-Jeux-host-players') || '[]');
@@ -548,7 +548,7 @@
     renderPlayers();
 
   
-  window.PourtyGamePhones?.register({id:'game-8',roster:()=>playerList,view:(i,h)=>{const betting=h.visible(betModal);const p=betting?order[betIndex]:currentActivePlayer;return {owner:p||-1,key:betIndex+':'+actionIndex+':'+betting, note:!betting&&p?('Cartes : '+p.hand.map(c=>c.label+c.suit).join(' · ')+' · '+(p.el?.scoreEl?.textContent||'')):'',actions:betting?h.field('#betSlider','#confirmBet',{label:'Miser',title:'Ta mise'}):h.buttons('#drawBtnGlobal,#standBtnGlobal')};}});
+  window.PourtyGamePhones?.register({id:'game-8',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||h.visible(betModal)||!v.actions?.length)return null;if(!deck.length)initDeck();const card=deck.at(-1);const a=v.actions.find(a=>/piocher|tirer/i.test(a.label));if(a)a.cardPreview={label:card.label,suit:card.suit};return null;},roster:()=>playerList,view:(i,h)=>{const betting=h.visible(betModal);const p=betting?order[betIndex]:currentActivePlayer;return {owner:p||-1,key:betIndex+':'+actionIndex+':'+betting, note:!betting&&p?('Cartes : '+p.hand.map(c=>c.label+c.suit).join(' · ')+' · '+(p.el?.scoreEl?.textContent||'')):'',actions:betting?h.field('#betSlider','#confirmBet',{label:'Miser',title:'Ta mise'}):h.buttons('#drawBtnGlobal,#standBtnGlobal')};}});
 })();
   </script>
 </body>

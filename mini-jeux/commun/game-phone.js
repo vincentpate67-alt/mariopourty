@@ -6,6 +6,7 @@
   const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],text=s=>q(s)?.textContent.trim()||'';
   const safeURL=src=>{try{const u=new URL(src,location.href);return u.origin===location.origin?u.pathname+u.search:'';}catch{return '';}};
   const images=e=>{const img=e.querySelector('img');if(img)return safeURL(img.src);const svg=[...e.querySelectorAll('svg')].at(-1);return svg?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)):'';};
+  const impBridge=window.parent!==window?window.parent.PourtyImpostor:null;const impValues=new Map();window.ImpostorGame={is:i=>!!impBridge&&i===impBridge.index,value:(key,fallback)=>impValues.get(key)??fallback,set:(key,value)=>impValues.set(key,value),held:key=>(impValues.get(key)||0)>Date.now(),hold:(key,v)=>impValues.set(key,v==='on'?Date.now()+1500:0)};
   let app=null,room=null,endRequested=false,endAt=0;
   function register(adapter){
     let shell=null;try{for(let w=window.parent;w!==window;w=w.parent){if(w.PourtySession?.miniAcquire){shell=w.PourtySession;break;}if(w===w.parent)break;}}catch{}
@@ -55,12 +56,12 @@
     function rankOf(pill){return Number(pill?.dataset.pourtyRank)||Number(pill?.querySelector('.rank-badge,.final-rank,.rank')?.textContent.match(/\d+/)?.[0])||Number([...pill?.children||[]].find(e=>/^#\d+$/.test(e.textContent.trim()))?.textContent.slice(1));}
     function playerPill(i){const candidates=all('.player-pill').filter(e=>e.dataset.pourtyPlayerIndex!==undefined?Number(e.dataset.pourtyPlayerIndex)===i:[...e.querySelectorAll('span,strong')].some(n=>n.textContent.trim()===roster()[i]?.name));return candidates.find(e=>rankOf(e)&&e.closest('.ranking-overlay,.ranking-list'))||candidates.find(e=>rankOf(e))||adapter.pill?.(i)||candidates[0];}
     function results(){
-      if(!endRequested||Date.now()-endAt<1200)return null;
+      if(endRequested&&impBridge)impBridge.ending?.(Math.max(0,5000-(Date.now()-endAt)));if(!endRequested||Date.now()-endAt<(impBridge?5000:1200))return null;
       const explicit=adapter.ranks?.();
       const rows=roster().map((p,i)=>({id:i,name:p.name,color:p.color,rank:explicit?.[i]||rankOf(playerPill(i))}));
       if(rows.some(r=>!Number.isInteger(r.rank)||r.rank<1||r.rank>roster().length))return null;
       if(!finalRanks)finalRanks=rows;
-      if(!credited&&!boardMode){credited=true;for(const r of finalRanks)if(r.rank===1)wins[identity(r.id)]=(wins[identity(r.id)]||0)+1;try{sessionStorage.setItem(winsKey,JSON.stringify(wins));}catch{}}
+      if(!credited&&!boardMode&&!impBridge){credited=true;for(const r of finalRanks)if(r.rank===1)wins[identity(r.id)]=(wins[identity(r.id)]||0)+1;try{sessionStorage.setItem(winsKey,JSON.stringify(wins));}catch{}}
       return finalRanks;
     }
     function match(seat,p,i){if(!p)return false;const original=savedSeats[i],id=p.connectionId||(original?.name===p.name&&original?.color===p.color?original.connectionId:null);return id?seat.clientId===id:seat.name===p.name&&seat.color===p.color;}
@@ -68,13 +69,15 @@
       const result={};bindings.clear();
       roster().forEach((player,i)=>{
         const entry=Object.entries(room?.players||{}).find(([,seat])=>match(seat,player,i));if(!entry)return;const seatKey=entry[0];
-        let v=adapter.view(i,h)||{};const ranking=results();if(ranking){v=boardMode?{key:'final',title:'Classement final'}:vote('end',i,[{id:'replay',label:'Rejouer'},{id:'random',label:'Au hasard'}],choice=>{if(choice==='replay')location.reload();else location.href=asset('../../minigames.html')+'?phoneRandom=1';},{title:'Classement final'});v.ranking=ranking;v.rank=ranking.find(r=>r.id===i)?.rank;}const available=(v.owner===undefined||index(v.owner)===i)&&!v.wait;
-        const actions={},runs=new Map();if(available)for(const [order,a]of (v.actions||[]).filter(Boolean).entries()){
+        let v=adapter.view(i,h)||{};const ranking=results();if(ranking&&impBridge){impBridge.finish(ranking);v={key:'final',actions:[]};}else if(ranking){v=boardMode?{key:'final',title:'Classement final'}:vote('end',i,[{id:'replay',label:'Rejouer'},{id:'random',label:'Au hasard'}],choice=>{if(choice==='replay')location.reload();else location.href=asset('../../minigames.html')+'?phoneRandom=1';},{title:'Classement final'});v.ranking=ranking;v.rank=ranking.find(r=>r.id===i)?.rank;}const available=(v.owner===undefined||index(v.owner)===i)&&!v.wait;
+        const extra=impBridge&&i===impBridge.index&&!ranking?adapter.impostor?.(i,h,v)||null:null;const actions={},runs=new Map();if(available)for(const [order,a]of (v.actions||[]).filter(Boolean).entries()){
           const {run,confirm,id,...spec}=a;actions[id]={...spec,disabled:false,order};runs.set(id,{run,confirm});
         }
+        if(extra)for(const a of extra.actions||[]){const {run,confirm,id,...spec}=a;actions[id]={...spec,disabled:false,order:Object.keys(actions).length,secretControl:true};runs.set(id,{run,confirm});}
         const score=adapter.score?.(i)??'';
-        const view={mini:true,game:adapter.id,sessionId:runId,title:available?(v.title||''):'' ,note:available?(v.note||''):'',color:player.color,canAct:Object.keys(actions).length>0,ready:Object.keys(actions).length>0,actions,ac:0,stars:0,capacity:0,inventory:[],score:String(score),wins:boardMode?null:wins[identity(i)]||0,ranking:v.ranking||null,rank:v.rank||null,layout:v.layout||null,panels:adapter.panels?.(i,h)||[],deadline:available?v.deadline||0:0,duration:v.duration||10,scene:available?v.scene||null:null,keyboard:available?v.keyboard||null:null,secret:available?v.secret||null:null,readouts:available?v.readouts||[]:[],key:String(v.key??''),ack:acks[seatKey]||''};
-        let version=versions.get(seatKey);if(version?.deadline&&view.deadline&&Math.abs(version.deadline-view.deadline)<500)view.deadline=version.deadline;const semantic=JSON.stringify({...view,ack:''});if(!version||version.semantic!==semantic){version={semantic,deadline:view.deadline,id:runId+':'+(++seq)};versions.set(seatKey,version);}view.version=version.id;result[seatKey]=view;bindings.set(seatKey,runs);
+        const {actions:secretActions,...impPanel}=extra||{};
+        const view={impPanel:extra?{active:true,...impPanel}:null,mini:true,game:adapter.id,sessionId:runId,title:available?(v.title||''):'' ,note:available?(v.note||''):'',color:player.color,canAct:Object.keys(actions).length>0,ready:Object.keys(actions).length>0,actions,ac:0,stars:0,capacity:0,inventory:[],score:String(score),wins:boardMode||impBridge?null:wins[identity(i)]||0,ranking:v.ranking||null,rank:v.rank||null,layout:v.layout||null,panels:adapter.panels?.(i,h)||[],deadline:available?v.deadline||0:0,duration:v.duration||10,scene:available?v.scene||null:null,keyboard:available?v.keyboard||null:null,secret:available?v.secret||null:null,readouts:available?v.readouts||[]:[],key:String(v.key??''),ack:acks[seatKey]||''};
+        let version=versions.get(seatKey);if(version?.deadline&&view.deadline&&Math.abs(version.deadline-view.deadline)<500)view.deadline=version.deadline;const semantic=JSON.stringify({...view,ack:'',...(impBridge?{impPanel:null,panels:null,score:''}:{})});if(!version||version.semantic!==semantic){version={semantic,deadline:view.deadline,id:runId+':'+(++seq)};versions.set(seatKey,version);}view.version=version.id;result[seatKey]=view;bindings.set(seatKey,runs);
       });
       for(const [seatKey,seat]of Object.entries(room?.players||{}))if(!result[seatKey])result[seatKey]={mini:true,game:adapter.id,sessionId:runId,version:runId+':spectator',key:'spectator',canAct:false,ready:false,actions:{},inventory:[],capacity:0,ac:0,stars:0,score:'',title:'',note:'',color:seat.color};
       return result;
@@ -97,7 +100,7 @@
       if(seat.activity==='mini')receive(key,seat.boardCommand);
       const r=seat.reaction;if(!r||reactionSeen.get(key)===r.nonce)continue;reactionSeen.set(key,r.nonce);if(!roomReady||lease.now()-Number(r.sentAt)>8000||seat.activity!=='mini'||!reactionIds.has(r.id)||Date.now()-(reactionAt.get(key)||0)<1800)continue;const i=roster().findIndex((p,i)=>match(seat,p,i));if(i>=0){reactionAt.set(key,Date.now());react(i,r.id);}
     }roomReady=true;});
-    app={allOnline:h.allOnline,online:h.online,refresh:()=>{last='';publish();},h};
+    app={connectionReady:()=>roomReady,allOnline:h.allOnline,online:h.online,refresh:()=>{last='';publish();},h};
     const timer=setInterval(publish,200);publish();window.addEventListener('pagehide',()=>{live=false;finalPanel?.remove();clearInterval(timer);stop();for(const cleanup of cleanupReactions.values())cleanup();lease.release();},{once:true});
     return app;
   }

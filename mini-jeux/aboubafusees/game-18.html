@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="../commun/normal-player-limit.js?v=1"></script>
+<head><script src="../commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 
   <meta charset="utf-8" />
-  <script src="../../party-payout.js"></script>
-<script src="../../board/board-minigame-bridge.js"></script>
+  <script src="../../party-payout.js?v=imp-1"></script>
+<script src="../../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Aboubafusées</title>
   <link rel="stylesheet" href="../../style.css" />
@@ -462,7 +462,7 @@
     .info-box .stat-row span.value { font-weight: 900; color: #dce8ff; }
 
   </style>
-<script src="../commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="../commun/game-phone.js?v=imp-4"></script></head>
 <body>
   <main>
     <h1>Aboubafusées</h1>
@@ -500,7 +500,7 @@
     <div class="stat-row"><div>Temps vol</div><div class="value" id="info-time">—</div></div>
   </div>
 
-  <script src="../commun/game-players.js"></script>
+  <script src="../commun/game-players.js?v=imp-1"></script>
   <script>
     (function () {
 let phoneDeadline=0;
@@ -1418,7 +1418,7 @@ let phoneDeadline=0;
 
       announceOrder(order);
     
-  window.PourtyGamePhones?.register({id:'game-18',roster:()=>players,panels:(i,h)=>rocketChoices.size<order.length&&h.visible(h.q('#statsInfoBox'))&&h.all('.rocket-card:not(.disabled)').length?[{kind:'info',text:h.text('#statsInfoBox')}]:[],view:(i,h)=>{return {owner:order[currentPlayerIndex]||-1,key:currentPlayerIndex+':'+actionUsed,deadline:autoTimer?phoneDeadline:0,duration:TIMER_DURATION,actions:[...h.styled('.rocket-card:not(.disabled)',{theme:'rocket'}),...h.buttons('#btnClue,#btnMalus')]};}});
+  window.PourtyGamePhones?.register({id:'game-18',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||rocketChoices.size>=order.length||!v.actions?.length)return null;for(const a of v.actions){const r=availableRockets.find(r=>a.image&&decodeURI(a.image).endsWith(r.fileName));if(r)a.rocketStats=[{label:'Vitesse',value:Math.round(r.stats.speed)+' m/s'},{label:'Vol',value:r.stats.flightTime.toFixed(1)+' s'},{label:'Explosion',value:Math.round(r.stats.explosionSize)+' m'}];}return null;},roster:()=>players,panels:(i,h)=>rocketChoices.size<order.length&&h.visible(h.q('#statsInfoBox'))&&h.all('.rocket-card:not(.disabled)').length?[{kind:'info',text:h.text('#statsInfoBox')}]:[],view:(i,h)=>{return {owner:order[currentPlayerIndex]||-1,key:currentPlayerIndex+':'+actionUsed,deadline:autoTimer?phoneDeadline:0,duration:TIMER_DURATION,actions:[...h.styled('.rocket-card:not(.disabled)',{theme:'rocket'}),...h.buttons('#btnClue,#btnMalus')]};}});
 })();
   </script>
 </body>

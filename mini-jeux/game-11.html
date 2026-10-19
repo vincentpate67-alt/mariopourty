@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script src="commun/normal-player-limit.js?v=1"></script>
+<head><script src="commun/normal-player-limit.js?v=imp-1"></script>
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 
   <meta charset="utf-8" />
-  <script src="../party-payout.js"></script>
-<script src="../board/board-minigame-bridge.js"></script>
+  <script src="../party-payout.js?v=imp-1"></script>
+<script src="../board/board-minigame-bridge.js?v=imp-1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Mot amed</title>
   <link rel="stylesheet" href="../style.css" />
@@ -78,7 +78,7 @@
     /* return button styling */
     .return-btn{margin-top:12px;padding:10px 14px;border-radius:10px;background:#ff776d;color:#fff;border:none;font-weight:700;cursor:pointer;border:1px solid rgba(0,0,0,0.08);box-shadow:0 8px 20px rgba(0,0,0,0.32)}
   </style>
-<script src="commun/game-phone.js?v=vote-counts-1"></script></head>
+<script src="commun/game-phone.js?v=imp-3"></script></head>
 <body>
   <main>
     <h1>Mot amed</h1>
@@ -115,7 +115,7 @@
     </div>
 
     <div style="width:100%;max-width:920px;margin-top:8px">
-      <script src="commun/game-players.js"></script>
+      <script src="commun/game-players.js?v=imp-1"></script>
     </div>
 
     <div id="feedbackOverlay" class="feedback-overlay" aria-hidden="true"></div>
@@ -421,7 +421,7 @@
 
     announceOrder();
   
-  window.PourtyGamePhones?.register({id:'game-11',roster:()=>stored,view:(i,h)=>{return {owner:order[currentIdx]||-1,key:currentIdx+':'+timerStart,title:h.text('#wordDisplay'),note:'Lettres proposées : '+[...guessedLetters].join(' · '),deadline:timerInterval?timerStart+timerDuration*1000:0,keyboard:{letters:true,used:[...guessedLetters]},actions:h.field('#letterInput','#submitLetter',{label:'Proposer',maxLength:1,pattern:'^[A-Za-zÀ-ÿ]$'})};}});
+  window.PourtyGamePhones?.register({id:'game-11',impostor:(i,h,v)=>{const I=window.ImpostorGame,mine=(v.owner===undefined||h.index(v.owner)===i)&&!v.wait;if(!mine||!v.actions?.length||!secret)return null;const letter=[...secret].find(c=>!guessedLetters.has(c));if(letter&&v.keyboard)v.keyboard.hintLetter=letter.toUpperCase();return null;},roster:()=>stored,view:(i,h)=>{return {owner:order[currentIdx]||-1,key:currentIdx+':'+timerStart,title:h.text('#wordDisplay'),note:'Lettres proposées : '+[...guessedLetters].join(' · '),deadline:timerInterval?timerStart+timerDuration*1000:0,keyboard:{letters:true,used:[...guessedLetters]},actions:h.field('#letterInput','#submitLetter',{label:'Proposer',maxLength:1,pattern:'^[A-Za-zÀ-ÿ]$'})};}});
 })();
   </script>
 </body>
